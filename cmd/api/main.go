@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 
 	"github.com/XIAOR1Ck/localsewa-backend/internal/auth"
@@ -12,7 +11,6 @@ import (
 	"github.com/XIAOR1Ck/localsewa-backend/internal/middleware"
 	"github.com/XIAOR1Ck/localsewa-backend/internal/server"
 	"github.com/XIAOR1Ck/localsewa-backend/internal/service"
-	"github.com/XIAOR1Ck/localsewa-backend/pkg/firebase"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -20,12 +18,6 @@ func main() {
 	ctx := context.Background()
 	// Load configuration
 	cfg := config.Load()
-	firebaseClient, err := firebase.NewClient(cfg.FirebaseCredentials)
-	if err != nil {
-		log.Fatalf("Error creating firebase client: %v", err)
-	}
-	fmt.Printf("%+v", cfg)
-
 	//Database setup
 
 	conn, err := pgx.Connect(ctx, cfg.DatabaseURL)
@@ -44,7 +36,7 @@ func main() {
 	middleware := middleware.NewAuthMiddleware(jwtSvc)
 
 	// services
-	svc := service.InitServices(querier, firebaseClient)
+	svc := service.InitServices(querier, cfg)
 
 	//Handlers
 	handlers := handlers.InitHandlers(svc, jwtSvc)

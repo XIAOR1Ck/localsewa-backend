@@ -72,6 +72,8 @@ func (b *ServerBuilder) WithHealthCheck() *ServerBuilder {
 			"timestamp": time.Now().Unix(),
 		})
 	})
+	// test mail route
+	b.engine.POST("/test-mail", b.handlers.MailHandler.MailTo)
 	return b
 }
 

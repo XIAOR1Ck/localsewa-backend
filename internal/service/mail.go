@@ -1,7 +1,7 @@
 package service
 
 import (
-	"context"
+	"fmt"
 	ht "html/template"
 	tt "text/template"
 
@@ -14,7 +14,9 @@ type MailService struct {
 }
 
 type MailFormat struct {
-	MailTo, Subject, Name string
+	MailTo  string `json:"mailto"`
+	Subject string `json:"subject"`
+	Name    string `json:"name"`
 }
 
 // Sernder Information
@@ -35,7 +37,7 @@ Check out all our service providers here at https://localsewa.com.np
 With Regards,
   LocalSewa Co.`
 
-	htmlBodyTemplate = `<p>Hi {{.Firstname}},</p>
+	htmlBodyTemplate = `<p>Hi {{.Name}},</p>
 <p>we are writing your to Thank you for joining "<strong>Localsewa</strong>".</p>
 <p>I hope all your requirements can be fulfilled here.</p>
 <p>Check out all our service providers here at <a href="https://localsewa.com.np" target="_blank">https://localsewa.com.np</a></p>
@@ -52,14 +54,16 @@ func NewMailService(client *mail.Client) *MailService {
 func NewMailClient(cfg *config.Config) (*mail.Client, error) {
 	return mail.NewClient(
 		"smtp.gmail.com",
+		mail.WithPort(587),
 		mail.WithTLSPortPolicy(mail.TLSMandatory),
-		mail.WithSMTPAuth(mail.SMTPAuthAutoDiscover),
+		mail.WithSMTPAuth(mail.SMTPAuthPlain),
 		mail.WithUsername(cfg.SMTPUser),
 		mail.WithPassword(cfg.SMTPPass),
 	)
 }
 
-func (s *MailService) SendMail(ctx context.Context, data MailFormat) error {
+func (s *MailService) SendTestMail(data MailFormat) error {
+	fmt.Printf("data: %+v", data)
 	message := mail.NewMsg()
 	textTpl, err := tt.New("texttpl").Parse(textBodyTemplate)
 	if err != nil {
@@ -69,7 +73,7 @@ func (s *MailService) SendMail(ctx context.Context, data MailFormat) error {
 	if err != nil {
 		return err
 	}
-	if err := message.EnvelopeFrom("noreply-1@localsewa.com.np"); err != nil {
+	if err := message.EnvelopeFrom("noreply@localsewa.com.np"); err != nil {
 		return err
 	}
 	if err := message.FromFormat(senderName, senderAddress); err != nil {
@@ -88,10 +92,10 @@ func (s *MailService) SendMail(ctx context.Context, data MailFormat) error {
 	}
 
 	if err := message.AddAlternativeHTMLTemplate(htmlTpl, data); err != nil {
-		return nil
+		return err
 	}
 
-	if err := s.client.DialAndSendWithContext(ctx, message); err != nil {
+	if err := s.client.DialAndSend(message); err != nil {
 		return err
 	}
 	return nil

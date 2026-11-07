@@ -10,6 +10,7 @@ type Handlers struct {
 	jwtSvc          *auth.JWTService
 	AuthHandler     *AuthHandler
 	ProviderHandler *ProviderHandler
+	MailHandler     *MailHandler
 }
 
 func InitHandlers(svc *service.SVC, jwtSvc *auth.JWTService) *Handlers {
@@ -22,6 +23,9 @@ func InitHandlers(svc *service.SVC, jwtSvc *auth.JWTService) *Handlers {
 		},
 		ProviderHandler: &ProviderHandler{
 			svc: svc.ProviderService,
+		},
+		MailHandler: &MailHandler{
+			svc: svc.MailService,
 		},
 	}
 }
